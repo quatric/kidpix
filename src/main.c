@@ -313,7 +313,7 @@ int main(int argc, char **argv)
     sync_page();
     ui_toast("Welcome to Kid Pix!");
     WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
-    WIIUPDATE_Start("quatric", "kidpix-wii", APP_VERSION);
+    WIIUPDATE_Start("quatric", "kidpix", APP_VERSION);
 
     for (;;) {
         input_update();
