@@ -45,7 +45,7 @@ The folder is created if it does not exist.
 
 ## Building
 
-Needs devkitPro with devkitPPC and libogc, and the portlibs `libpng`, `libjpeg`, `freetype`, `zlib`.
+Needs devkitPro with devkitPPC and libogc2, and the portlibs `libpng`, `libjpeg`, `freetype`, `zlib`.
 
     ./scripts/build_controller_portlibs.sh   # libwiidrc, libwupc, libsicksaxis -> portlibs/ppc
     ./scripts/build_grrlib.sh                # GRRLIB -> portlibs/ppc
