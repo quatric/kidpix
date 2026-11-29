@@ -64,3 +64,11 @@ repository: CI downloads them from a pinned jskidpix commit and bundles them, wi
 
 GPL-3.0, like jskidpix, whose texture/palette data and tool behaviour this port is based on.
 Kid Pix is a trademark of its owner; this is an unofficial fan port.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
