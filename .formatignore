@@ -3,3 +3,4 @@
 src/font_data.c
 src/palettes_data.c
 src/textures_data.c
+tools/gen_font.py

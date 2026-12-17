@@ -6,6 +6,7 @@ usage: gen_icon.py tools/icon/1991kidpixlogo.webp icon.png
 The white background connected to the image edges becomes transparent; white
 enclosed by the artwork (the eye, the spiral) is kept.
 """
+
 import sys
 from collections import deque
 from PIL import Image
@@ -15,8 +16,10 @@ src = Image.open(sys.argv[1]).convert("RGBA")
 w, h = src.size
 px = src.load()
 
+
 def is_bg(c):
     return c[3] == 0 or min(c[:3]) >= 235
+
 
 seen = bytearray(w * h)
 todo = deque()
@@ -30,10 +33,14 @@ while todo:
         continue
     seen[y * w + x] = 1
     px[x, y] = (255, 255, 255, 0)
-    if x > 0: todo.append((x - 1, y))
-    if x < w - 1: todo.append((x + 1, y))
-    if y > 0: todo.append((x, y - 1))
-    if y < h - 1: todo.append((x, y + 1))
+    if x > 0:
+        todo.append((x - 1, y))
+    if x < w - 1:
+        todo.append((x + 1, y))
+    if y > 0:
+        todo.append((x, y - 1))
+    if y < h - 1:
+        todo.append((x, y + 1))
 
 art = src.crop(src.getbbox())
 scale = min(W / art.width, H / art.height)
