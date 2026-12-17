@@ -11,15 +11,15 @@
 #include <wiiupdate.h>
 #include "tools_int.h"
 
-#define SUB_Y   CV_H
-#define COL_Y   (CV_H + 36)
+#define SUB_Y    CV_H
+#define COL_Y    (CV_H + 36)
 #define PER_PAGE 14
 
 static int sub_page;
 static int last_tool = -1;
 static bool menu_open;
 static int menu_sel;
-static const char *menu_items[4] = { "Resume", "New picture", "Save picture", "Exit" };
+static const char *menu_items[4] = {"Resume", "New picture", "Save picture", "Exit"};
 static char toast[96];
 static int toast_t;
 static bool drag_active;
@@ -44,7 +44,10 @@ static void sync_page(void)
     sub_page = 0;
     const int n = sub_count(st.tool);
     for (int i = 0; i < n; i++)
-        if (sub_selected(st.tool, i)) { sub_page = i / PER_PAGE; break; }
+        if (sub_selected(st.tool, i)) {
+            sub_page = i / PER_PAGE;
+            break;
+        }
 }
 
 static bool in_rect(float x, float y, float rx, float ry, float rw, float rh)
@@ -52,9 +55,12 @@ static bool in_rect(float x, float y, float rx, float ry, float rw, float rh)
     return x >= rx && y >= ry && x < rx + rw && y < ry + rh;
 }
 
-static void sub_nav(int d)                         /* previous / next page */
+static void sub_nav(int d) /* previous / next page */
 {
-    if (st.tool == T_STAMP) { stamp_page_move(d); return; }
+    if (st.tool == T_STAMP) {
+        stamp_page_move(d);
+        return;
+    }
     const int p = pages_for(st.tool);
     if (p > 1) {
         sub_page = (sub_page + d + p) % p;
@@ -67,7 +73,8 @@ static void step_option(int d)
     const int n = sub_count(st.tool);
     if (!n) return;
     int cur = 0;
-    for (int i = 0; i < n; i++) if (sub_selected(st.tool, i)) cur = i;
+    for (int i = 0; i < n; i++)
+        if (sub_selected(st.tool, i)) cur = i;
     cur = (cur + d + n) % n;
     sub_select(st.tool, cur);
     sub_page = cur / PER_PAGE;
@@ -76,28 +83,36 @@ static void step_option(int d)
 static void step_tool(int d)
 {
     int t = st.tool;
-    do { t = (t + d + T_COUNT) % T_COUNT; } while (t == T_SAVE || t == T_UNDO);
+    do {
+        t = (t + d + T_COUNT) % T_COUNT;
+    } while (t == T_SAVE || t == T_UNDO);
     tool_select(t);
 }
 
 /* ---- UI click handling ----------------------------------------------------------- */
 static void ui_click(float x, float y)
 {
-    if (x < TB_W) {                                             /* tools */
+    if (x < TB_W) { /* tools */
         const int t = ((int)y - 6) / 36;
         if (y >= 6 && t >= 0 && t < T_COUNT) tool_select(t);
         return;
     }
-    if (y >= SUB_Y && y < COL_Y) {                              /* sub-menu */
+    if (y >= SUB_Y && y < COL_Y) { /* sub-menu */
         const int slot = ((int)x - TB_W) / 36;
         const bool arrows = pages_for(st.tool) > 1 || st.tool == T_STAMP;
-        if (arrows && slot == 0) { sub_nav(-1); return; }
-        if (arrows && slot == 15) { sub_nav(1); return; }
+        if (arrows && slot == 0) {
+            sub_nav(-1);
+            return;
+        }
+        if (arrows && slot == 15) {
+            sub_nav(1);
+            return;
+        }
         const int i = sub_page * PER_PAGE + (slot - (arrows ? 1 : 0));
         if (i >= 0 && i < sub_count(st.tool) && slot < (arrows ? 15 : 16)) sub_select(st.tool, i);
         return;
     }
-    if (y >= COL_Y) {                                           /* colours */
+    if (y >= COL_Y) { /* colours */
         if (x >= 584) {
             if (y < COL_Y + 18) palette_next(x < 612 ? -1 : 1);
             return;
@@ -126,8 +141,10 @@ static void draw_ui(float mx, float my)
         const int y = 6 + t * 36;
         const bool sel = st.tool == t;
         const bool hov = in_rect(mx, my, 0, y, TB_W, 36);
-        if (sel) rect_fill(1, y, TB_W - 2, 36, 0xffe060ff);
-        else if (hov) rect_fill(1, y, TB_W - 2, 36, 0xeeeeffff);
+        if (sel)
+            rect_fill(1, y, TB_W - 2, 36, 0xffe060ff);
+        else if (hov)
+            rect_fill(1, y, TB_W - 2, 36, 0xeeeeffff);
         char n[48];
         snprintf(n, sizeof n, "img/kp-m_%d.png", 27 + t);
         img_draw(img_load(n), 3, y + 2, 1, 1, 0xffffffff);
@@ -149,8 +166,10 @@ static void draw_ui(float mx, float my)
         const int x = TB_W + s * 36;
         const bool sel = sub_selected(st.tool, i);
         const bool hov = in_rect(mx, my, x, SUB_Y, 36, 36);
-        if (sel) rect_fill(x, SUB_Y, 36, 36, 0xffe060ff);
-        else if (hov) rect_fill(x, SUB_Y, 36, 36, 0xeeeeffff);
+        if (sel)
+            rect_fill(x, SUB_Y, 36, 36, 0xffe060ff);
+        else if (hov)
+            rect_fill(x, SUB_Y, 36, 36, 0xeeeeffff);
         if (st.tool == T_STAMP) {
             int row;
             Image *sh = stamp_sheet(&row, NULL);
@@ -201,7 +220,7 @@ static void draw_cursor(float mx, float my)
         rect_fill(mx, my - 7, 1, 15, 0x000000ff);
         return;
     }
-    for (int r = 0; r < 14; r++) {                              /* arrow */
+    for (int r = 0; r < 14; r++) { /* arrow */
         rect_fill(mx, my + r, 1 + r * 0.6f + 2, 1, 0x000000ff);
         rect_fill(mx + 1, my + r + 1, r * 0.6f, 1, 0xffffffff);
     }
@@ -230,10 +249,16 @@ static void draw_menu(void)
 static void menu_activate(int i)
 {
     switch (i) {
-    case 0: break;
-    case 1: file_new(); break;
-    case 2: tool_select(T_SAVE); break;
-    case 3: exit(0);
+    case 0:
+        break;
+    case 1:
+        file_new();
+        break;
+    case 2:
+        tool_select(T_SAVE);
+        break;
+    case 3:
+        exit(0);
     }
     menu_open = false;
 }
@@ -256,11 +281,17 @@ static void find_assets(const char *argv0)
         char *s = strrchr(cand, '/');
         if (s) *s = 0;
         strncat(cand, "/assets", sizeof cand - strlen(cand) - 1);
-        if (have_assets(cand)) { snprintf(asset_root, sizeof asset_root, "%s", cand); return; }
+        if (have_assets(cand)) {
+            snprintf(asset_root, sizeof asset_root, "%s", cand);
+            return;
+        }
     }
-    static const char *list[] = { "sd:/apps/kidpix/assets", "usb:/apps/kidpix/assets", "assets", "./assets" };
+    static const char *list[] = {"sd:/apps/kidpix/assets", "usb:/apps/kidpix/assets", "assets", "./assets"};
     for (unsigned i = 0; i < sizeof list / sizeof *list; i++)
-        if (have_assets(list[i])) { snprintf(asset_root, sizeof asset_root, "%s", list[i]); return; }
+        if (have_assets(list[i])) {
+            snprintf(asset_root, sizeof asset_root, "%s", list[i]);
+            return;
+        }
 }
 
 /* Update popup: shown when a newer release is out; it has the controls while it is up. */
@@ -335,13 +366,19 @@ int main(int argc, char **argv)
         shift_mod = (in.held & IN_B) != 0;
         alt_mod = (in.held & IN_2) != 0;
 
-        if (st.tool != last_tool) { last_tool = st.tool; sync_page(); }
+        if (st.tool != last_tool) {
+            last_tool = st.tool;
+            sync_page();
+        }
 
         /* ---- menu ---- */
         if (in.down & IN_HOME || in.hotkey == HK_MENU) {
             menu_open = !menu_open;
             menu_sel = 0;
-            if (drag_active) { tool_up(cx, cy); drag_active = false; }
+            if (drag_active) {
+                tool_up(cx, cy);
+                drag_active = false;
+            }
         }
         if (menu_open) {
             if (in.down & IN_UP) menu_sel = (menu_sel + 3) % 4;
@@ -350,10 +387,13 @@ int main(int argc, char **argv)
                 for (int i = 0; i < 4; i++)
                     if (in_rect(mx, my, 170, 160 + i * 36, 300, 30)) menu_sel = i;
             if (in.down & IN_A) {
-                if (in_rect(mx, my, 170, 160, 300, 4 * 36) || !in.pointer_valid) menu_activate(menu_sel);
-                else if (!in_rect(mx, my, 150, 90, 340, 300)) menu_open = false;
+                if (in_rect(mx, my, 170, 160, 300, 4 * 36) || !in.pointer_valid)
+                    menu_activate(menu_sel);
+                else if (!in_rect(mx, my, 150, 90, 340, 300))
+                    menu_open = false;
             }
-            prev_px = mx; prev_py = my;
+            prev_px = mx;
+            prev_py = my;
         } else {
             /* ---- shortcuts ---- */
             if (in.hotkey >= HK_TOOL_BASE && in.hotkey < HK_TOOL_BASE + T_COUNT && !(tool_is_text() && in.key))
@@ -364,8 +404,18 @@ int main(int argc, char **argv)
             if (in.key && tool_is_text()) tool_text_input(in.key);
 
             if (in.down & IN_1) undo_do();
-            if (in.down & IN_PLUS) { if (alt_mod) palette_next(1); else color_next(1); }
-            if (in.down & IN_MINUS) { if (alt_mod) palette_next(-1); else color_next(-1); }
+            if (in.down & IN_PLUS) {
+                if (alt_mod)
+                    palette_next(1);
+                else
+                    color_next(1);
+            }
+            if (in.down & IN_MINUS) {
+                if (alt_mod)
+                    palette_next(-1);
+                else
+                    color_next(-1);
+            }
             if (in.wheel > 0) color_next(1);
             if (in.wheel < 0) color_next(-1);
             if (in.down & IN_LEFT) step_tool(-1);
@@ -378,7 +428,8 @@ int main(int argc, char **argv)
                 if (over && !tool_busy()) {
                     tool_down(cx, cy);
                     drag_active = true;
-                    last_cx = cx; last_cy = cy;
+                    last_cx = cx;
+                    last_cy = cy;
                 } else if (!over) {
                     ui_click(mx, my);
                 }
@@ -391,7 +442,8 @@ int main(int argc, char **argv)
                 if (dy >= CV_H) dy = CV_H - 1;
                 if ((in.held & IN_A) && (dx != last_cx || dy != last_cy)) {
                     tool_move(dx, dy);
-                    last_cx = dx; last_cy = dy;
+                    last_cx = dx;
+                    last_cy = dy;
                 }
                 if (in.up & IN_A) {
                     tool_up(dx, dy);

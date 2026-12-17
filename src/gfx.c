@@ -42,12 +42,16 @@ void gfx_init(void)
     GRRLIB_SetBlend(GRRLIB_BLEND_ALPHA);
 
     cv = (u32 *)memalign(32, CV_W * CV_H * 4);
-    for (int i = 0; i < CV_W * CV_H; i++) cv[i] = 0xffffffff;
+    for (int i = 0; i < CV_W * CV_H; i++)
+        cv[i] = 0xffffffff;
     cv_tex = GRRLIB_CreateEmptyTexture(CV_W, CV_H);
     cv_dirty = true;
 }
 
-void canvas_touch(void) { cv_dirty = true; }
+void canvas_touch(void)
+{
+    cv_dirty = true;
+}
 
 void canvas_present(void)
 {
@@ -64,7 +68,8 @@ void canvas_present(void)
 Image *img_new(int w, int h)
 {
     Image *im = (Image *)calloc(1, sizeof(Image));
-    im->w = w; im->h = h;
+    im->w = w;
+    im->h = h;
     im->px = (u32 *)calloc((size_t)w * h, 4);
     return im;
 }
@@ -89,7 +94,10 @@ void img_free(Image *im)
 }
 
 #define IMG_CACHE 512
-static struct { char name[72]; Image *im; } img_cache[IMG_CACHE];
+static struct {
+    char name[72];
+    Image *im;
+} img_cache[IMG_CACHE];
 static int img_cache_n;
 
 Image *img_load(const char *rel)
@@ -129,8 +137,7 @@ void img_draw(Image *im, float x, float y, float sx, float sy, u32 tint)
     GRRLIB_DrawPart(x, y, 0, 0, im->w, im->h, im->tex, 0, sx, sy, tint);
 }
 
-void img_draw_part(Image *im, float x, float y, int px, int py, int pw, int ph,
-                   float sx, float sy, u32 tint)
+void img_draw_part(Image *im, float x, float y, int px, int py, int pw, int ph, float sx, float sy, u32 tint)
 {
     if (!im || !im->tex) return;
     GRRLIB_DrawPart(x, y, px, py, pw, ph, im->tex, 0, sx, sy, tint);
@@ -205,7 +212,12 @@ void text_blit(Image *dst, int x, int y, int font, const char *s, u32 rgba)
 }
 
 #define TXT_CACHE 64
-static struct { char s[64]; int font; u32 color; Image *im; } txt_cache[TXT_CACHE];
+static struct {
+    char s[64];
+    int font;
+    u32 color;
+    Image *im;
+} txt_cache[TXT_CACHE];
 static int txt_next;
 
 static Image *text_image(int font, const char *s, u32 rgba)
@@ -244,7 +256,7 @@ void text_draw_center(int cx, int y, int font, const char *s, u32 rgba)
 Image *text_glyph_image(int font, int ch, int w, int h, u32 rgba)
 {
     Image *im = img_new(w, h);
-    char s[2] = { (char)ch, 0 };
+    char s[2] = {(char)ch, 0};
     const KpFont *f = &kp_fonts[font];
     const int tw = text_width(font, s);
     text_blit(im, (w - tw) / 2, (h - f->h) / 2, font, s, rgba);

@@ -25,16 +25,26 @@ static int hid_to_ascii(u8 c, bool shift)
         return shift ? sh[c - 0x1e] : '1' + (c - 0x1e);
     }
     switch (c) {
-    case 0x27: return shift ? ')' : '0';
-    case 0x2c: return ' ';
-    case 0x2d: return shift ? '_' : '-';
-    case 0x2e: return shift ? '+' : '=';
-    case 0x33: return shift ? ':' : ';';
-    case 0x34: return shift ? '"' : '\'';
-    case 0x36: return shift ? '<' : ',';
-    case 0x37: return shift ? '>' : '.';
-    case 0x38: return shift ? '?' : '/';
-    default: return 0;
+    case 0x27:
+        return shift ? ')' : '0';
+    case 0x2c:
+        return ' ';
+    case 0x2d:
+        return shift ? '_' : '-';
+    case 0x2e:
+        return shift ? '+' : '=';
+    case 0x33:
+        return shift ? ':' : ';';
+    case 0x34:
+        return shift ? '"' : '\'';
+    case 0x36:
+        return shift ? '<' : ',';
+    case 0x37:
+        return shift ? '>' : '.';
+    case 0x38:
+        return shift ? '?' : '/';
+    default:
+        return 0;
     }
 }
 
@@ -42,10 +52,18 @@ static int hid_to_ascii(u8 c, bool shift)
 static void stick(const char *src, float x, float y)
 {
     const float m = sqrtf(x * x + y * y);
-    if (m > 1.0f) { x /= m; y /= m; }
+    if (m > 1.0f) {
+        x /= m;
+        y /= m;
+    }
     const float mm = m > 1.0f ? 1.0f : m;
     if (mm < 0.18f) return;
-    if (mm > best_mag) { best_mag = mm; best_x = x; best_y = y; best_src = src; }
+    if (mm > best_mag) {
+        best_mag = mm;
+        best_x = x;
+        best_y = y;
+        best_src = src;
+    }
 }
 
 static u32 map_buttons(u32 b)
@@ -72,8 +90,7 @@ static void lib_stick(int which)
 {
     float x, y;
     const char *src;
-    if (INPUT_Stick(which, &x, &y, &src) > 0)
-        stick(src, x, -y);
+    if (INPUT_Stick(which, &x, &y, &src) > 0) stick(src, x, -y);
 }
 
 /* ---- public ------------------------------------------------------------- */
@@ -99,7 +116,8 @@ void input_shutdown(void)
     /* WPAD_Shutdown frees the Wii Remote state while the Bluetooth stack can
      * still deliver events for it, which crashes in libogc's __wpad_eventCB.
      * Disconnect the remotes first and let their events drain. */
-    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++) WPAD_Disconnect(ch);
+    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++)
+        WPAD_Disconnect(ch);
     usleep(300000);
     INPUT_Shutdown();
 }
@@ -152,14 +170,22 @@ void input_update(void)
         if (kx != 0 || ky != 0) stick("Keyboard", kx, ky);
         while (INPUT_KeyPop(&ev)) {
             const u8 code = ev.code;
-            if (code == 0x29) in.hotkey = HK_MENU;
-            else if (code == 0x2a || code == 0x4c) in.hotkey = HK_UNDO;
-            else if (code == 0x2b || code == 0x4e) in.hotkey = HK_COLOR_NEXT;
-            else if (code == 0x4b) in.hotkey = HK_COLOR_PREV;
-            else if (code >= 0x1e && code <= 0x27) in.hotkey = HK_TOOL_BASE + 1 + (code == 0x27 ? 9 : code - 0x1e);
-            else if (code == 0x2d) in.hotkey = HK_TOOL_BASE + 11;
-            else if (code == 0x2e) in.hotkey = HK_TOOL_BASE + 12;
-            else if (code == 0x3a) in.hotkey = HK_TOOL_BASE + 0;
+            if (code == 0x29)
+                in.hotkey = HK_MENU;
+            else if (code == 0x2a || code == 0x4c)
+                in.hotkey = HK_UNDO;
+            else if (code == 0x2b || code == 0x4e)
+                in.hotkey = HK_COLOR_NEXT;
+            else if (code == 0x4b)
+                in.hotkey = HK_COLOR_PREV;
+            else if (code >= 0x1e && code <= 0x27)
+                in.hotkey = HK_TOOL_BASE + 1 + (code == 0x27 ? 9 : code - 0x1e);
+            else if (code == 0x2d)
+                in.hotkey = HK_TOOL_BASE + 11;
+            else if (code == 0x2e)
+                in.hotkey = HK_TOOL_BASE + 12;
+            else if (code == 0x3a)
+                in.hotkey = HK_TOOL_BASE + 0;
             const int a = hid_to_ascii(code, shift);
             if (a) in.key = a;
             in.source = "Keyboard";

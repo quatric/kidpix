@@ -3,45 +3,88 @@
 #include "tools_int.h"
 
 enum {
-    B_LEAKY, B_ZIGZAG, B_DOTS, B_BUBBLY, B_PIES, B_ECHOES, B_NORTHERN, B_FUZZER,
-    B_MAGNIFY, B_SPRAY, B_PINES, B_3D, B_KALEIDO, B_CONNECT, B_SWIRL, B_ROTDOTS,
-    B_INVERTER, B_GEOMETRY, B_XY, B_TREE, B_SPLATTER, B_STARBURST, B_LOOPER,
-    B_GALAXY, B_XOS, B_CARDS, B_SHAPES, B_PAW
+    B_LEAKY,
+    B_ZIGZAG,
+    B_DOTS,
+    B_BUBBLY,
+    B_PIES,
+    B_ECHOES,
+    B_NORTHERN,
+    B_FUZZER,
+    B_MAGNIFY,
+    B_SPRAY,
+    B_PINES,
+    B_3D,
+    B_KALEIDO,
+    B_CONNECT,
+    B_SWIRL,
+    B_ROTDOTS,
+    B_INVERTER,
+    B_GEOMETRY,
+    B_XY,
+    B_TREE,
+    B_SPLATTER,
+    B_STARBURST,
+    B_LOOPER,
+    B_GALAXY,
+    B_XOS,
+    B_CARDS,
+    B_SHAPES,
+    B_PAW
 };
 
 static const char *icons[BRUSH_COUNT] = {
-    "img/tool-menu-wacky-brush-70.png", "img/tool-menu-wacky-brush-71.png",
-    "img/tool-menu-wacky-brush-72.png", "img/tool-menu-wacky-brush-73.png",
-    "img/tool-menu-wacky-brush-74.png", "img/tool-menu-wacky-brush-75.png",
-    "img/tool-menu-wacky-brush-76.png", "img/tool-menu-wacky-brush-77.png",
-    "img/tool-menu-wacky-brush-78.png", "img/tool-menu-wacky-brush-79.png",
-    "img/tool-menu-wacky-brush-80.png", "img/tool-menu-wacky-brush-81.png",
-    "img/tool-menu-wacky-brush-82.png", "img/tool-menu-wacky-brush-84.png",
-    "img/tool-menu-wacky-brush-86.png", "img/br12.png",
-    "img/tool-menu-wacky-brush-87.png", "img/tool-menu-wacky-brush-88.png",
-    "img/br16.png", "img/tool-menu-wacky-brush-89.png",
-    "img/tool-menu-wacky-brush-91.png", "img/br-starburst.png",
-    "img/tool-menu-wacky-brush-92.png", "img/tool-menu-wacky-brush-94.png",
-    "img/tool-menu-wacky-brush-95.png", "img/tool-menu-wacky-brush-96.png",
-    "img/tool-menu-wacky-brush-97.png", NULL /* paw: drawn */
+    "img/tool-menu-wacky-brush-70.png",
+    "img/tool-menu-wacky-brush-71.png",
+    "img/tool-menu-wacky-brush-72.png",
+    "img/tool-menu-wacky-brush-73.png",
+    "img/tool-menu-wacky-brush-74.png",
+    "img/tool-menu-wacky-brush-75.png",
+    "img/tool-menu-wacky-brush-76.png",
+    "img/tool-menu-wacky-brush-77.png",
+    "img/tool-menu-wacky-brush-78.png",
+    "img/tool-menu-wacky-brush-79.png",
+    "img/tool-menu-wacky-brush-80.png",
+    "img/tool-menu-wacky-brush-81.png",
+    "img/tool-menu-wacky-brush-82.png",
+    "img/tool-menu-wacky-brush-84.png",
+    "img/tool-menu-wacky-brush-86.png",
+    "img/br12.png",
+    "img/tool-menu-wacky-brush-87.png",
+    "img/tool-menu-wacky-brush-88.png",
+    "img/br16.png",
+    "img/tool-menu-wacky-brush-89.png",
+    "img/tool-menu-wacky-brush-91.png",
+    "img/br-starburst.png",
+    "img/tool-menu-wacky-brush-92.png",
+    "img/tool-menu-wacky-brush-94.png",
+    "img/tool-menu-wacky-brush-95.png",
+    "img/tool-menu-wacky-brush-96.png",
+    "img/tool-menu-wacky-brush-97.png",
+    NULL /* paw: drawn */
 };
 
 static const char *sounds[BRUSH_COUNT] = {
-    "kidpix-submenu-brush-leaky-pen", "kidpix-submenu-brush-zigzag", "kidpix-submenu-brush-dots",
-    "kidpix-submenu-brush-bubbly", "kidpix-submenu-brush-pies", "kidpix-submenu-brush-owl",
-    "kidpix-submenu-brush-northern", "kidpix-submenu-brush-fuzzer", "kidpix-submenu-brush-zoom",
-    "kidpix-submenu-brush-spraypaint", "kidpix-submenu-brush-pines", "kidpix-tool-pencil",
-    "kidpix-submenu-brush-kaliediscope", "kidpix-submenu-brush-twirly", "kidpix-submenu-brush-twirly",
-    "kidpix-submenu-brush-rollingdots", "kidpix-submenu-brush-inverter", "kidpix-submenu-brush-guilloche",
-    "kidpix-submenu-brush-xy-during", "kidpix-submenu-brush-tree", "kidpix-submenu-brush-bubbly",
-    "kidpix-tool-line-during", "kidpix-submenu-brush-rollingdots", "kidpix-submenu-brush-stars",
-    "kidpix-submenu-brush-xos", "kidpix-submenu-brush-cards", "kidpix-submenu-brush-shapes",
-    "kidpix-submenu-brush-prints"
-};
+    "kidpix-submenu-brush-leaky-pen",    "kidpix-submenu-brush-zigzag",      "kidpix-submenu-brush-dots",
+    "kidpix-submenu-brush-bubbly",       "kidpix-submenu-brush-pies",        "kidpix-submenu-brush-owl",
+    "kidpix-submenu-brush-northern",     "kidpix-submenu-brush-fuzzer",      "kidpix-submenu-brush-zoom",
+    "kidpix-submenu-brush-spraypaint",   "kidpix-submenu-brush-pines",       "kidpix-tool-pencil",
+    "kidpix-submenu-brush-kaliediscope", "kidpix-submenu-brush-twirly",      "kidpix-submenu-brush-twirly",
+    "kidpix-submenu-brush-rollingdots",  "kidpix-submenu-brush-inverter",    "kidpix-submenu-brush-guilloche",
+    "kidpix-submenu-brush-xy-during",    "kidpix-submenu-brush-tree",        "kidpix-submenu-brush-bubbly",
+    "kidpix-tool-line-during",           "kidpix-submenu-brush-rollingdots", "kidpix-submenu-brush-stars",
+    "kidpix-submenu-brush-xos",          "kidpix-submenu-brush-cards",       "kidpix-submenu-brush-shapes",
+    "kidpix-submenu-brush-prints"};
 
-const char *brush_icon(int b) { return icons[b]; }
+const char *brush_icon(int b)
+{
+    return icons[b];
+}
 
-typedef struct { int x, y, len, max; bool on; } Drip;
+typedef struct {
+    int x, y, len, max;
+    bool on;
+} Drip;
 static Drip drips[48];
 static int shape_i, side;
 static float loop_t, swirl_t;
@@ -50,10 +93,20 @@ static bool loop_have;
 static int zz_x, zz_y;
 static bool zz_have;
 
-void brush_select(int b) { (void)b; }
+void brush_select(int b)
+{
+    (void)b;
+}
 
-static Paint solid(void) { Paint p = { st.color, 1 }; return p; }
-static void sfx(void) { snd_play_idle(sounds[st.brush]); }
+static Paint solid(void)
+{
+    Paint p = {st.color, 1};
+    return p;
+}
+static void sfx(void)
+{
+    snd_play_idle(sounds[st.brush]);
+}
 
 /* ---- shape helpers ------------------------------------------------------ */
 static void star(int cx, int cy, int r, int pts, bool filled, u32 c)
@@ -66,11 +119,13 @@ static void star(int cx, int cy, int r, int pts, bool filled, u32 c)
         v[i * 2] = cx + (int)(cosf(a) * rr);
         v[i * 2 + 1] = cy + (int)(sinf(a) * rr);
     }
-    if (filled) s_fill_poly(c, v, n);
-    else for (int i = 0; i < n; i++) {
-        const int j = (i + 1) % n;
-        s_line(c, v[i * 2], v[i * 2 + 1], v[j * 2], v[j * 2 + 1], 1);
-    }
+    if (filled)
+        s_fill_poly(c, v, n);
+    else
+        for (int i = 0; i < n; i++) {
+            const int j = (i + 1) % n;
+            s_line(c, v[i * 2], v[i * 2 + 1], v[j * 2], v[j * 2 + 1], 1);
+        }
 }
 
 static void ngon(int cx, int cy, int r, int n, float rot, bool filled, u32 c)
@@ -81,14 +136,20 @@ static void ngon(int cx, int cy, int r, int n, float rot, bool filled, u32 c)
         v[i * 2] = cx + (int)(cosf(a) * r);
         v[i * 2 + 1] = cy + (int)(sinf(a) * r);
     }
-    if (filled) s_fill_poly(c, v, n);
-    else for (int i = 0; i < n; i++) {
-        const int j = (i + 1) % n;
-        s_line(c, v[i * 2], v[i * 2 + 1], v[j * 2], v[j * 2 + 1], 2);
-    }
+    if (filled)
+        s_fill_poly(c, v, n);
+    else
+        for (int i = 0; i < n; i++) {
+            const int j = (i + 1) % n;
+            s_line(c, v[i * 2], v[i * 2 + 1], v[j * 2], v[j * 2 + 1], 2);
+        }
 }
 
-static void disc(int cx, int cy, int size, u32 c) { Paint p = { c, 1 }; p_disc(&p, cx, cy, size); }
+static void disc(int cx, int cy, int size, u32 c)
+{
+    Paint p = {c, 1};
+    p_disc(&p, cx, cy, size);
+}
 
 static void suit(int cx, int cy, int r, int kind, u32 c)
 {
@@ -96,28 +157,32 @@ static void suit(int cx, int cy, int r, int kind, u32 c)
     case 0: { /* spade */
         disc(cx - r / 2, cy + r / 6, r, c);
         disc(cx + r / 2, cy + r / 6, r, c);
-        int t[6] = { cx - r + 1, cy + r / 6, cx + r - 1, cy + r / 6, cx, cy - r };
+        int t[6] = {cx - r + 1, cy + r / 6, cx + r - 1, cy + r / 6, cx, cy - r};
         s_fill_poly(c, t, 3);
-        int s[6] = { cx, cy + r / 6, cx - r / 3, cy + r, cx + r / 3, cy + r };
+        int s[6] = {cx, cy + r / 6, cx - r / 3, cy + r, cx + r / 3, cy + r};
         s_fill_poly(c, s, 3);
-        break; }
+        break;
+    }
     case 1: { /* club */
         disc(cx, cy - r / 2, r, c);
         disc(cx - r / 2, cy + r / 4, r, c);
         disc(cx + r / 2, cy + r / 4, r, c);
-        int s[6] = { cx, cy, cx - r / 3, cy + r, cx + r / 3, cy + r };
+        int s[6] = {cx, cy, cx - r / 3, cy + r, cx + r / 3, cy + r};
         s_fill_poly(c, s, 3);
-        break; }
+        break;
+    }
     case 2: { /* heart */
         disc(cx - r / 2, cy - r / 4, r, c);
         disc(cx + r / 2, cy - r / 4, r, c);
-        int t[6] = { cx - r + 1, cy - r / 8, cx + r - 1, cy - r / 8, cx, cy + r };
+        int t[6] = {cx - r + 1, cy - r / 8, cx + r - 1, cy - r / 8, cx, cy + r};
         s_fill_poly(c, t, 3);
-        break; }
+        break;
+    }
     default: { /* diamond */
-        int d[8] = { cx, cy - r, cx + r * 2 / 3, cy, cx, cy + r, cx - r * 2 / 3, cy };
+        int d[8] = {cx, cy - r, cx + r * 2 / 3, cy, cx, cy + r, cx - r * 2 / 3, cy};
         s_fill_poly(c, d, 4);
-        break; }
+        break;
+    }
     }
 }
 
@@ -150,7 +215,12 @@ static void along(int x, int y, float spacing, StampFn fn)
     }
 }
 
-static void st_dots(int x, int y, float a) { (void)a; disc(x, y, 16 * SCALE(), st.color); sfx(); }
+static void st_dots(int x, int y, float a)
+{
+    (void)a;
+    disc(x, y, 16 * SCALE(), st.color);
+    sfx();
+}
 
 static void st_pies(int x, int y, float a)
 {
@@ -161,7 +231,8 @@ static void st_pies(int x, int y, float a)
         for (int i = -r; i <= r; i++) {
             if (i * i + j * j > r * r) continue;
             float an = atan2f((float)j, (float)i) - a0;
-            while (an < 0) an += 6.2831853f;
+            while (an < 0)
+                an += 6.2831853f;
             cv_put(x + i, y + j, an < span ? 0xffffffff : st.color);
         }
     s_circle(0x000000ff, x, y, r, 1);
@@ -180,8 +251,12 @@ static void st_xos(int x, int y, float a)
 {
     (void)a;
     const int r = 11 * SCALE();
-    if (shape_i++ & 1) s_circle(st.color, x, y, r, 3);
-    else { s_line(st.color, x - r, y - r, x + r, y + r, 3); s_line(st.color, x + r, y - r, x - r, y + r, 3); }
+    if (shape_i++ & 1)
+        s_circle(st.color, x, y, r, 3);
+    else {
+        s_line(st.color, x - r, y - r, x + r, y + r, 3);
+        s_line(st.color, x + r, y - r, x - r, y + r, 3);
+    }
     sfx();
 }
 
@@ -198,14 +273,30 @@ static void st_shapes(int x, int y, float a)
     (void)a;
     const int r = 13 * SCALE(), k = shape_i++ % 8;
     switch (k) {
-    case 0: ngon(x, y, r, 3, -1.5707963f, true, st.color); break;
-    case 1: ngon(x, y, r, 4, 0.7853982f, false, st.color); break;
-    case 2: ngon(x, y, r, 5, -1.5707963f, true, st.color); break;
-    case 3: s_circle(st.color, x, y, r, 3); break;
-    case 4: ngon(x, y, r, 6, 0, false, st.color); break;
-    case 5: ngon(x, y, r, 4, 0, true, st.color); break;
-    case 6: ngon(x, y, r, 3, 1.5707963f, false, st.color); break;
-    default: disc(x, y, r * 2, st.color); break;
+    case 0:
+        ngon(x, y, r, 3, -1.5707963f, true, st.color);
+        break;
+    case 1:
+        ngon(x, y, r, 4, 0.7853982f, false, st.color);
+        break;
+    case 2:
+        ngon(x, y, r, 5, -1.5707963f, true, st.color);
+        break;
+    case 3:
+        s_circle(st.color, x, y, r, 3);
+        break;
+    case 4:
+        ngon(x, y, r, 6, 0, false, st.color);
+        break;
+    case 5:
+        ngon(x, y, r, 4, 0, true, st.color);
+        break;
+    case 6:
+        ngon(x, y, r, 3, 1.5707963f, false, st.color);
+        break;
+    default:
+        disc(x, y, r * 2, st.color);
+        break;
     }
     sfx();
 }
@@ -224,7 +315,8 @@ static void st_connect(int x, int y, float a)
     (void)a;
     if (S.lx >= 0) s_line(st.color, S.lx, S.ly, x, y, 1);
     disc(x, y, 6, st.color);
-    S.lx = x; S.ly = y;
+    S.lx = x;
+    S.ly = y;
     sfx();
 }
 
@@ -235,7 +327,9 @@ static void st_zig(int x, int y, float a)
     side = -side;
     const int vx = x + (int)(nx * amp * side), vy = y + (int)(ny * amp * side);
     if (zz_have) s_line(st.color, zz_x, zz_y, vx, vy, 3);
-    zz_x = vx; zz_y = vy; zz_have = true;
+    zz_x = vx;
+    zz_y = vy;
+    zz_have = true;
     sfx();
 }
 
@@ -261,8 +355,7 @@ static void lens(int cx, int cy)
             const int d2 = i * i + j * j;
             if (d2 > R * R) continue;
             const int sx = cx + i / 2, sy = cy + j / 2;
-            if ((unsigned)sx < CV_W && (unsigned)sy < CV_H)
-                cv_put(cx + i, cy + j, src[sy * CV_W + sx]);
+            if ((unsigned)sx < CV_W && (unsigned)sy < CV_H) cv_put(cx + i, cy + j, src[sy * CV_W + sx]);
         }
     s_circle(0x000000ff, cx, cy, R, 3);
 }
@@ -288,7 +381,8 @@ static void guilloche(int cx, int cy, int dist)
         const float x = cx + sc * ((k - 1) * cosf(t) + d * cosf((k - 1) * t));
         const float y = cy + sc * ((k - 1) * sinf(t) - d * sinf((k - 1) * t));
         if (i > 0) s_line(hue_color(i / 2), (int)px, (int)py, (int)x, (int)y, 1);
-        px = x; py = y;
+        px = x;
+        py = y;
     }
 }
 
@@ -338,15 +432,34 @@ void brush_down(int x, int y)
     memset(drips, 0, sizeof drips);
     Paint p = solid();
     switch (st.brush) {
-    case B_DOTS: st_dots(x, y, 0); break;
-    case B_PIES: st_pies(x, y, 0); break;
-    case B_GALAXY: st_stars(x, y, 0); break;
-    case B_XOS: st_xos(x, y, 0); break;
-    case B_CARDS: st_cards(x, y, 0); break;
-    case B_SHAPES: st_shapes(x, y, 0); break;
-    case B_PAW: st_paw(x, y, -1.5707963f); break;
-    case B_CONNECT: st_connect(x, y, 0); break;
-    case B_TREE: tree(x, y, -1.5707963f, 48.0f * SCALE(), 8); sfx(); break;
+    case B_DOTS:
+        st_dots(x, y, 0);
+        break;
+    case B_PIES:
+        st_pies(x, y, 0);
+        break;
+    case B_GALAXY:
+        st_stars(x, y, 0);
+        break;
+    case B_XOS:
+        st_xos(x, y, 0);
+        break;
+    case B_CARDS:
+        st_cards(x, y, 0);
+        break;
+    case B_SHAPES:
+        st_shapes(x, y, 0);
+        break;
+    case B_PAW:
+        st_paw(x, y, -1.5707963f);
+        break;
+    case B_CONNECT:
+        st_connect(x, y, 0);
+        break;
+    case B_TREE:
+        tree(x, y, -1.5707963f, 48.0f * SCALE(), 8);
+        sfx();
+        break;
     case B_PINES:
         for (int i = 0; i < 14; i++) {
             const float a = -1.5707963f + (rnd(140) - 70) * 0.01745f;
@@ -355,8 +468,14 @@ void brush_down(int x, int y)
         }
         sfx();
         break;
-    case B_INVERTER: invert_disc(x, y, 14 * SCALE()); sfx(); break;
-    case B_KALEIDO: mirror4(x, y, x, y, 3 * SCALE()); sfx(); break;
+    case B_INVERTER:
+        invert_disc(x, y, 14 * SCALE());
+        sfx();
+        break;
+    case B_KALEIDO:
+        mirror4(x, y, x, y, 3 * SCALE());
+        sfx();
+        break;
     case B_LEAKY:
     case B_3D:
     case B_ROTDOTS:
@@ -365,32 +484,47 @@ void brush_down(int x, int y)
     case B_ECHOES:
         p_disc(&p, x, y, 3);
         break;
-    default: break;
+    default:
+        break;
     }
-    S.px = x; S.py = y; S.cx = x; S.cy = y;
+    S.px = x;
+    S.py = y;
+    S.cx = x;
+    S.cy = y;
 }
 
 void brush_move(int x, int y)
 {
     Paint p = solid();
-    S.cx = x; S.cy = y;
+    S.cx = x;
+    S.cy = y;
     S.step++;
     switch (st.brush) {
     case B_LEAKY:
         p_line(&p, S.px, S.py, x, y, 4 * SCALE());
         if (rnd(7) == 0)
             for (int i = 0; i < 48; i++)
-                if (!drips[i].on) { drips[i] = (Drip){ x + rnd(5) - 2, y + 2, 0, 12 + rnd(55), true }; break; }
+                if (!drips[i].on) {
+                    drips[i] = (Drip){x + rnd(5) - 2, y + 2, 0, 12 + rnd(55), true};
+                    break;
+                }
         sfx();
         break;
-    case B_ZIGZAG: along(x, y, 12.0f * SCALE(), st_zig); break;
-    case B_DOTS: along(x, y, 22.0f * SCALE(), st_dots); break;
-    case B_PIES: along(x, y, 40.0f * SCALE(), st_pies); break;
+    case B_ZIGZAG:
+        along(x, y, 12.0f * SCALE(), st_zig);
+        break;
+    case B_DOTS:
+        along(x, y, 22.0f * SCALE(), st_dots);
+        break;
+    case B_PIES:
+        along(x, y, 40.0f * SCALE(), st_pies);
+        break;
     case B_ECHOES: {
         const int r = (S.step % 18 + 1) * 2 * SCALE();
         s_circle(st.color, x, y, r, 1);
         sfx();
-        break; }
+        break;
+    }
     case B_NORTHERN:
         S.t += 6;
         northern(S.px, x);
@@ -406,21 +540,31 @@ void brush_move(int x, int y)
         break;
     case B_3D: {
         const int w = 8 * SCALE();
-        const u32 dark = RGBA(((st.color >> 24) & 255) / 3, ((st.color >> 16) & 255) / 3, ((st.color >> 8) & 255) / 3, 255);
-        const u32 lite = RGBA(((st.color >> 24) & 255) / 2 + 128, ((st.color >> 16) & 255) / 2 + 128, ((st.color >> 8) & 255) / 2 + 128, 255);
+        const u32 dark =
+            RGBA(((st.color >> 24) & 255) / 3, ((st.color >> 16) & 255) / 3, ((st.color >> 8) & 255) / 3, 255);
+        const u32 lite = RGBA(((st.color >> 24) & 255) / 2 + 128, ((st.color >> 16) & 255) / 2 + 128,
+                              ((st.color >> 8) & 255) / 2 + 128, 255);
         s_line(dark, S.px + 3, S.py + 3, x + 3, y + 3, w);
         s_line(st.color, S.px, S.py, x, y, w);
         s_line(lite, S.px - 1, S.py - 1, x - 1, y - 1, w / 3 + 1);
         sfx();
-        break; }
-    case B_KALEIDO: mirror4(S.px, S.py, x, y, 3 * SCALE()); sfx(); break;
-    case B_CONNECT: along(x, y, 25.0f * SCALE(), st_connect); break;
+        break;
+    }
+    case B_KALEIDO:
+        mirror4(S.px, S.py, x, y, 3 * SCALE());
+        sfx();
+        break;
+    case B_CONNECT:
+        along(x, y, 25.0f * SCALE(), st_connect);
+        break;
     case B_SWIRL: {
         swirl_t += 0.55f;
         const float r = 6 + (S.step % 40) * 0.5f * SCALE();
-        disc(x + (int)(cosf(swirl_t) * r), y + (int)(sinf(swirl_t) * r), 4, S.step & 1 ? st.color : hue_color(S.step * 9));
+        disc(x + (int)(cosf(swirl_t) * r), y + (int)(sinf(swirl_t) * r), 4,
+             S.step & 1 ? st.color : hue_color(S.step * 9));
         sfx();
-        break; }
+        break;
+    }
     case B_ROTDOTS: {
         loop_t += 0.45f;
         const int off = (int)(sinf(loop_t) * 13 * SCALE());
@@ -428,25 +572,40 @@ void brush_move(int x, int y)
         const float d = sqrtf(dx * dx + dy * dy) + 0.001f;
         disc(x + (int)(-dy / d * off), y + (int)(dx / d * off), 6, alt_mod ? hue_color(S.step * 10) : st.color);
         sfx();
-        break; }
+        break;
+    }
     case B_INVERTER: {
         const int n = abs(x - S.px) > abs(y - S.py) ? abs(x - S.px) : abs(y - S.py);
         for (int i = 0; i <= n; i += 4)
             invert_disc(n ? S.px + (x - S.px) * i / n : x, n ? S.py + (y - S.py) * i / n : y, 14 * SCALE());
         sfx();
-        break; }
+        break;
+    }
     case B_LOOPER: {
         S.t += 0.7f;
         const int lx = x + (int)(cosf(S.t) * 16 * SCALE()), ly = y + (int)(sinf(S.t) * 16 * SCALE());
         if (loop_have) s_line(st.color, loop_px, loop_py, lx, ly, 2);
-        loop_px = lx; loop_py = ly; loop_have = true;
+        loop_px = lx;
+        loop_py = ly;
+        loop_have = true;
         sfx();
-        break; }
-    case B_GALAXY: along(x, y, 36.0f * SCALE(), st_stars); break;
-    case B_XOS: along(x, y, 36.0f * SCALE(), st_xos); break;
-    case B_CARDS: along(x, y, 36.0f * SCALE(), st_cards); break;
-    case B_SHAPES: along(x, y, 36.0f * SCALE(), st_shapes); break;
-    case B_PAW: along(x, y, 30.0f * SCALE(), st_paw); break;
+        break;
+    }
+    case B_GALAXY:
+        along(x, y, 36.0f * SCALE(), st_stars);
+        break;
+    case B_XOS:
+        along(x, y, 36.0f * SCALE(), st_xos);
+        break;
+    case B_CARDS:
+        along(x, y, 36.0f * SCALE(), st_cards);
+        break;
+    case B_SHAPES:
+        along(x, y, 36.0f * SCALE(), st_shapes);
+        break;
+    case B_PAW:
+        along(x, y, 30.0f * SCALE(), st_paw);
+        break;
     case B_MAGNIFY:
         undo_restore_base();
         lens(x, y);
@@ -466,14 +625,17 @@ void brush_move(int x, int y)
         s_line(st.color, S.sx, S.sy, x, y, 2);
         sfx();
         break;
-    default: break;
+    default:
+        break;
     }
-    S.px = x; S.py = y;
+    S.px = x;
+    S.py = y;
 }
 
 void brush_up(int x, int y)
 {
-    (void)x; (void)y;
+    (void)x;
+    (void)y;
     if (st.brush == B_KALEIDO || st.brush == B_ECHOES) return;
 }
 
@@ -519,15 +681,19 @@ void brush_frame(void)
             const u32 c = hue_color(rnd(360));
             const int sz = 2 + rnd(6 * sc);
             disc(sx, sy, sz, c);
-            if (rnd(4) == 0) for (int k = 0; k < 4; k++) disc(sx + rnd(17) - 8, sy + rnd(17) - 8, 2, c);
+            if (rnd(4) == 0)
+                for (int k = 0; k < 4; k++)
+                    disc(sx + rnd(17) - 8, sy + rnd(17) - 8, 2, c);
         }
         sfx();
         break;
-    default: break;
+    default:
+        break;
     }
 }
 
 void brush_preview(int x, int y)
 {
-    (void)x; (void)y;
+    (void)x;
+    (void)y;
 }
