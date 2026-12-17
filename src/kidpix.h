@@ -7,6 +7,11 @@
 #include <string.h>
 #include <math.h>
 #include <ogc/lwp_watchdog.h>
+/* libogc2 no longer exports these, but GRRLIB's inline functions still use them */
+#ifndef _SHIFTL
+#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
+#define _SHIFTR(v, s, w) ((u32)(((u32)(v) >> (s)) & ((0x01 << (w)) - 1)))
+#endif
 #include <grrlib.h>
 
 /* ---- screen layout (640x480) ------------------------------------------ */
