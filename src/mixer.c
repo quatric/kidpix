@@ -3,20 +3,42 @@
 #include "tools_int.h"
 
 enum {
-    M_INVERT, M_RAIN, M_CHECKER, M_WALLPAPER, M_VENETIAN, M_OUTLINER, M_SHADOW,
-    M_ZOOM, M_GLASS, M_PIP, M_HILITE, M_PATTERN, M_WRAP, M_SWIRL, M_PANCAKE
+    M_INVERT,
+    M_RAIN,
+    M_CHECKER,
+    M_WALLPAPER,
+    M_VENETIAN,
+    M_OUTLINER,
+    M_SHADOW,
+    M_ZOOM,
+    M_GLASS,
+    M_PIP,
+    M_HILITE,
+    M_PATTERN,
+    M_WRAP,
+    M_SWIRL,
+    M_PANCAKE
 };
 
-static const char *icons[MIXER_COUNT] = {
-    "img/tool-submenu-wacky-mixer-164.png", "img/tool-submenu-wacky-mixer-165.png",
-    "img/tool-submenu-wacky-mixer-166.png", "img/tool-submenu-wacky-mixer-167.png",
-    "img/tool-submenu-wacky-mixer-168.png", "img/tool-submenu-wacky-mixer-169.png",
-    "img/tool-submenu-wacky-mixer-170.png", "img/tool-submenu-wacky-mixer-171.png",
-    "img/tool-submenu-wacky-mixer-172.png", "img/tool-submenu-wacky-mixer-173.png",
-    "img/tool-submenu-wacky-mixer-174.png", "img/tool-submenu-wacky-mixer-175.png",
-    "img/tool-submenu-wacky-mixer-176.png", NULL, NULL
-};
-const char *mixer_icon(int m) { return icons[m]; }
+static const char *icons[MIXER_COUNT] = {"img/tool-submenu-wacky-mixer-164.png",
+                                         "img/tool-submenu-wacky-mixer-165.png",
+                                         "img/tool-submenu-wacky-mixer-166.png",
+                                         "img/tool-submenu-wacky-mixer-167.png",
+                                         "img/tool-submenu-wacky-mixer-168.png",
+                                         "img/tool-submenu-wacky-mixer-169.png",
+                                         "img/tool-submenu-wacky-mixer-170.png",
+                                         "img/tool-submenu-wacky-mixer-171.png",
+                                         "img/tool-submenu-wacky-mixer-172.png",
+                                         "img/tool-submenu-wacky-mixer-173.png",
+                                         "img/tool-submenu-wacky-mixer-174.png",
+                                         "img/tool-submenu-wacky-mixer-175.png",
+                                         "img/tool-submenu-wacky-mixer-176.png",
+                                         NULL,
+                                         NULL};
+const char *mixer_icon(int m)
+{
+    return icons[m];
+}
 
 static u8 *mask;
 
@@ -29,7 +51,7 @@ static inline u32 sget(const u32 *s, int x, int y)
     return s[y * CV_W + x];
 }
 
-static inline u32 blend2(u32 a, u32 b, int al)   /* al 0..256 of b */
+static inline u32 blend2(u32 a, u32 b, int al) /* al 0..256 of b */
 {
     const int ia = 256 - al;
     const int r = (((a >> 24) & 255) * ia + ((b >> 24) & 255) * al) >> 8;
@@ -106,7 +128,8 @@ static void one_shot(const u32 *s, int x, int y)
 {
     switch (st.mixer) {
     case M_INVERT:
-        for (int i = 0; i < CV_W * CV_H; i++) cv[i] = s[i] ^ 0xffffff00;
+        for (int i = 0; i < CV_W * CV_H; i++)
+            cv[i] = s[i] ^ 0xffffff00;
         snd_play("electric-mixer-inverter");
         break;
     case M_CHECKER:
@@ -118,9 +141,11 @@ static void one_shot(const u32 *s, int x, int y)
     case M_WALLPAPER: {
         const int n = alt_mod ? 3 : 4;
         for (int j = 0; j < CV_H; j++)
-            for (int i = 0; i < CV_W; i++) cv[j * CV_W + i] = s[((j * n) % CV_H) * CV_W + (i * n) % CV_W];
+            for (int i = 0; i < CV_W; i++)
+                cv[j * CV_W + i] = s[((j * n) % CV_H) * CV_W + (i * n) % CV_W];
         snd_play("electric-mixer-wallpaper");
-        break; }
+        break;
+    }
     case M_VENETIAN:
         for (int j = 0; j < CV_H; j++) {
             const int band = j / 18, r = j % 18;
@@ -155,7 +180,8 @@ static void one_shot(const u32 *s, int x, int y)
         break;
     case M_ZOOM:
         for (int j = 0; j < CV_H; j++)
-            for (int i = 0; i < CV_W; i++) cv[j * CV_W + i] = sget(s, x + (i - x) / 2, y + (j - y) / 2);
+            for (int i = 0; i < CV_W; i++)
+                cv[j * CV_W + i] = sget(s, x + (i - x) / 2, y + (j - y) / 2);
         snd_play("kidpix-submenu-brush-zoom");
         break;
     case M_GLASS: {
@@ -165,12 +191,14 @@ static void one_shot(const u32 *s, int x, int y)
                 const int ox = rnd(15) - 7, oy = rnd(15) - 7;
                 for (int j = cy * ch; j < (cy + 1) * ch && j < CV_H; j++)
                     for (int i = cx * cw; i < (cx + 1) * cw && i < CV_W; i++) {
-                        const bool crack = (i - cx * cw) < 2 || (j - cy * ch) < 2 || ((i - cx * cw) + (j - cy * ch)) % 70 == 0;
+                        const bool crack =
+                            (i - cx * cw) < 2 || (j - cy * ch) < 2 || ((i - cx * cw) + (j - cy * ch)) % 70 == 0;
                         cv[j * CV_W + i] = crack ? 0xf0f0f0ff : sget(s, i + ox, j + oy);
                     }
             }
         snd_play("bubble-pop-4");
-        break; }
+        break;
+    }
     case M_PIP: {
         memcpy(cv, s, CV_W * CV_H * 4);
         const int w = CV_W / 3, h = CV_H / 3;
@@ -180,10 +208,12 @@ static void one_shot(const u32 *s, int x, int y)
                 cv_put(x0 + i + 4, y0 + j + 4, 0x000000ff);
             }
         for (int j = 0; j < h; j++)
-            for (int i = 0; i < w; i++) cv_put(x0 + i, y0 + j, s[(j * 3) * CV_W + i * 3]);
+            for (int i = 0; i < w; i++)
+                cv_put(x0 + i, y0 + j, s[(j * 3) * CV_W + i * 3]);
         s_rect(0x000000ff, x0, y0, x0 + w, y0 + h, 2);
         snd_play("electric-mixer-pip");
-        break; }
+        break;
+    }
     case M_PATTERN: {
         char name[64];
         snprintf(name, sizeof name, "img/kidpix-mixer-pattern-%d.png", 206 + rnd(25));
@@ -197,8 +227,10 @@ static void one_shot(const u32 *s, int x, int y)
                 if (a) cv[j * CV_W + i] = blend2(cv[j * CV_W + i], p, a + (a >> 7));
             }
         snd_play("electric-mixer-shadow");
-        break; }
-    default: break;
+        break;
+    }
+    default:
+        break;
     }
 }
 
@@ -210,45 +242,67 @@ void mixer_down(int x, int y)
     memset(mask, 0, CV_W * CV_H);
     S.t = 0;
     switch (st.mixer) {
-    case M_RAIN: S.step = 0; break;
-    case M_HILITE: highlight_at(s, x, y); snd_play("bubble-pop-3"); break;
+    case M_RAIN:
+        S.step = 0;
+        break;
+    case M_HILITE:
+        highlight_at(s, x, y);
+        snd_play("bubble-pop-3");
+        break;
     case M_WRAP:
     case M_SWIRL:
     case M_PANCAKE:
         snd_play("electric-mixer-wallpaper");
         break;
-    default: one_shot(s, x, y); break;
+    default:
+        one_shot(s, x, y);
+        break;
     }
-    S.px = x; S.py = y;
+    S.px = x;
+    S.py = y;
 }
 
 void mixer_move(int x, int y)
 {
     const u32 *s = undo_peek();
     if (!s) return;
-    S.cx = x; S.cy = y;
+    S.cx = x;
+    S.cy = y;
     const int dx = x - S.sx, dy = y - S.sy;
     const int dist = (int)sqrtf((float)(dx * dx + dy * dy));
     switch (st.mixer) {
     case M_HILITE: {
         const int n = abs(x - S.px) > abs(y - S.py) ? abs(x - S.px) : abs(y - S.py);
-        for (int i = 0; i <= n; i += 3) highlight_at(s, S.px + (n ? (x - S.px) * i / n : 0), S.py + (n ? (y - S.py) * i / n : 0));
-        break; }
-    case M_WRAP: wrap(s, dx, dy); break;
+        for (int i = 0; i <= n; i += 3)
+            highlight_at(s, S.px + (n ? (x - S.px) * i / n : 0), S.py + (n ? (y - S.py) * i / n : 0));
+        break;
+    }
+    case M_WRAP:
+        wrap(s, dx, dy);
+        break;
     case M_SWIRL: {
         int r = abs(dx);
         float ang = (float)dy / 300.0f * 6.2831853f;
         if (ang > 6.2831853f) ang = 6.2831853f;
         if (ang < -6.2831853f) ang = -6.2831853f;
         swirl(s, S.sx, S.sy, r, ang);
-        break; }
-    case M_PANCAKE: pancake(s, dx, dy, dist); break;
-    default: break;
+        break;
     }
-    S.px = x; S.py = y;
+    case M_PANCAKE:
+        pancake(s, dx, dy, dist);
+        break;
+    default:
+        break;
+    }
+    S.px = x;
+    S.py = y;
 }
 
-void mixer_up(int x, int y) { (void)x; (void)y; }
+void mixer_up(int x, int y)
+{
+    (void)x;
+    (void)y;
+}
 
 void mixer_frame(void)
 {
@@ -256,7 +310,7 @@ void mixer_frame(void)
     for (int i = 0; i < 2; i++) {
         const int x = S.cx + rnd(81) - 40, y = S.cy + rnd(81) - 40, r = 5 + rnd(14);
         const u32 c = kp_palettes[st.palette][rnd(32)];
-        Paint p = { c, 1 };
+        Paint p = {c, 1};
         p_ellipse(&p, x, y, r, r);
         s_circle(0x000000ff, x, y, r, 1);
         cv_put(x - r / 3, y - r / 3, 0xffffffff);

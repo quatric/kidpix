@@ -5,7 +5,7 @@
 #include <asndlib.h>
 #include "kidpix.h"
 
-#define MAX_SND 160
+#define MAX_SND    160
 #define NUM_VOICES 14
 
 typedef struct {
@@ -49,8 +49,14 @@ void snd_init(void)
     scan_dir("english");
 }
 
-static u32 rd32(const u8 *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((u32)p[3] << 24); }
-static u16 rd16(const u8 *p) { return p[0] | (p[1] << 8); }
+static u32 rd32(const u8 *p)
+{
+    return p[0] | (p[1] << 8) | (p[2] << 16) | ((u32)p[3] << 24);
+}
+static u16 rd16(const u8 *p)
+{
+    return p[0] | (p[1] << 8);
+}
 
 static bool load_wav(Snd *s)
 {
@@ -61,7 +67,11 @@ static bool load_wav(Snd *s)
     const long sz = ftell(f);
     fseek(f, 0, SEEK_SET);
     u8 *raw = (u8 *)malloc(sz);
-    if (!raw || fread(raw, 1, sz, f) != (size_t)sz) { free(raw); fclose(f); return false; }
+    if (!raw || fread(raw, 1, sz, f) != (size_t)sz) {
+        free(raw);
+        fclose(f);
+        return false;
+    }
     fclose(f);
 
     int fmt_ch = 1, fmt_bits = 8, rate = 11025;
@@ -82,13 +92,19 @@ static bool load_wav(Snd *s)
         }
         pos += 8 + clen + (clen & 1);
     }
-    if (!data || !dlen || fmt_ch < 1) { free(raw); return false; }
+    if (!data || !dlen || fmt_ch < 1) {
+        free(raw);
+        return false;
+    }
 
     const int bps = fmt_bits / 8;
     const int frames = dlen / (bps * fmt_ch);
     const int bytes = (frames * 2 + 31) & ~31;
     s16 *out = (s16 *)memalign(32, bytes);
-    if (!out) { free(raw); return false; }
+    if (!out) {
+        free(raw);
+        return false;
+    }
     memset(out, 0, bytes);
     for (int i = 0; i < frames; i++) {
         const u8 *p = data + i * bps * fmt_ch;
