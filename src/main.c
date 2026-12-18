@@ -319,6 +319,9 @@ static void draw_update_popup(void)
     text_draw_center(320, row + 8, FONT_UI, upd.hint, 0x606060ff);
 }
 
+/* Crash reports go here, only if the user presses A after a crash */
+#define CRASH_DSN "https://0b56ecd6bf4675e22c45bd8ee91c9ce2@o107347.ingest.us.sentry.io/4512624614440960"
+
 int main(int argc, char **argv)
 {
     gfx_init();
@@ -345,6 +348,7 @@ int main(int argc, char **argv)
     ui_toast("Welcome to Kid Pix!");
     WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
     WIIUPDATE_Start("quatric", "kidpix", APP_VERSION);
+    WIIUPDATE_CrashInit("kidpix-wii", APP_VERSION, CRASH_DSN, NULL); /* the update popup asks before sending */
 
     for (;;) {
         input_update();
