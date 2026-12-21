@@ -13,7 +13,7 @@ Moving Van and the Undo Guy.
 
 ## Download
 
-Grab the latest build from the [latest release](../../releases/latest): `kidpix-wii.zip`. Every push to the main branch refreshes it, and tagged versions get their own entry on the [releases page](../../releases).
+Grab the newest version from the [latest release](../../releases/latest): `kidpix-wii.zip`. Each version has its own entry on the [releases page](../../releases).
 
 1. Extract `kidpix-wii.zip` to the root of your SD card (or USB drive).
 2. Open Kid Pix for Wii from the Homebrew Channel.
