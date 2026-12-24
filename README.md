@@ -98,7 +98,7 @@ repository: CI downloads them from a pinned jskidpix commit and bundles them, wi
 
 ## Testing
 
-* **Wii:** `make NO_DOLXZ=1 && DOLPHIN_NOGUI=.../dolphin-emu-nogui tests/wii/run.sh` boots the build in a headless Dolphin with Python scripting ([dolphin-felk](https://github.com/Felk/dolphin) or its riftwii fork), draws with the pointer, saves and takes screenshots.
+* **Wii:** `make NO_DOLXZ=1 && tests/wii/pipe_test.py` boots the build in Dolphin, drives the Wii Remote pointer through an input pipe, draws, saves, and collects screenshots and the saved PNG. It needs `assets/` and mtools.
 * **Wii U and Switch:** build with `KP_AUTOTEST=1` and copy `tests/script.txt` to `kidpix/test/script.txt` next to the saves folder (`sdcard/wiiu/apps/` in Cemu, `sdcard/switch/` in Ryujinx/Ryubing). The app plays it as input and saves screenshots there. Release builds have no such hook. The test build for Switch also skips asking for the firmware version, so emulators without firmware can run it.
 
 ## License
