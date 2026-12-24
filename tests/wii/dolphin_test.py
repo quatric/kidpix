@@ -64,28 +64,28 @@ def tool_xy(t):
 async def main():
     await wait(600)
     await shot("01-start")
-    await buttons(6, B=True)                 # "Later", if the update popup is up
+    await buttons(6, B=True)  # "Later", if the update popup is up
     await buttons(30)
     point(300, 200)
     await wait(30)
     await shot("02-pointer")
-    await drag(100, 100, 400, 250)           # pencil stroke
-    await click(*tool_xy(3))                 # rectangle
+    await drag(100, 100, 400, 250)  # pencil stroke
+    await click(*tool_xy(3))  # rectangle
     await drag(420, 60, 560, 180)
-    await click(*tool_xy(4))                 # oval
+    await click(*tool_xy(4))  # oval
     await drag(100, 260, 260, 380)
-    await click(*tool_xy(10))                # rubber stamp
+    await click(*tool_xy(10))  # rubber stamp
     await click(480, 320)
     await wait(30)
     await shot("03-drawn")
-    await click(*tool_xy(0))                 # save
+    await click(*tool_xy(0))  # save
     await wait(240)
     await shot("04-saved")
     await buttons(6, Home=True)
     await buttons(20)
     await shot("05-menu")
     log("DONE")
-    for _ in range(3):                       # down to "Exit"
+    for _ in range(3):  # down to "Exit"
         await buttons(6, Down=True)
         await buttons(10)
     await click(320, 160 + 3 * 36 + 15)
