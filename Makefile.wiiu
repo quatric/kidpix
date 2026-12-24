@@ -1,0 +1,91 @@
+#---------------------------------------------------------------------------------
+# Kid Pix for Wii U (Aroma), built with wut.
+#   tools/prep_assets.sh path/to/jskidpix
+#   make -f Makefile.wiiu        -> kidpix.wuhb (art and sounds inside)
+#   make -f Makefile.wiiu dist   -> dist/wiiu/wiiu/apps/kidpix/kidpix.wuhb
+# Needs devkitPro's wiiu-dev, ppc-libpng and ppc-zlib.
+#---------------------------------------------------------------------------------
+.SUFFIXES:
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitPro")
+endif
+
+export DEVKITPPC ?= $(DEVKITPRO)/devkitPPC
+export WUT_ROOT ?= $(DEVKITPRO)/wut
+TOPDIR ?= $(CURDIR)
+
+# wut_rules reads these when it is included, so they must come first.
+APP_NAME		:=	Kid Pix
+APP_SHORTNAME	:=	Kid Pix
+APP_AUTHOR		:=	quatric
+APP_ICON		:=	$(TOPDIR)/data/wiiu-icon.png
+APP_TV_SPLASH	:=	$(TOPDIR)/data/wiiu-tv-splash.png
+APP_DRC_SPLASH	:=	$(TOPDIR)/data/wiiu-drc-splash.png
+APP_CONTENT		:=	$(TOPDIR)/build-wiiu/content
+
+include $(WUT_ROOT)/share/wut_rules
+
+TARGET		:=	kidpix
+BUILD		:=	build-wiiu
+SOURCES		:=	src platform/common platform/wiiu
+INCLUDES	:=	src platform/common platform/wiiu platform/wiiu/compat platform/common/compat
+
+VERSION		?=	$(if $(filter refs/tags/%,$(GITHUB_REF)),$(GITHUB_REF_NAME),$(shell sed -n 's:.*<version>\(.*\)</version>.*:\1:p' $(TOPDIR)/meta.xml))
+
+CFLAGS	=	-g -O2 -Wall -Wno-unused-function $(MACHDEP) $(INCLUDE) -D__WIIU__ \
+			-DAPP_VERSION=\"$(VERSION)\" -DKP_SAVE_DIR=\"fs:/vol/external01/wiiu/apps/kidpix/saves\"
+ifeq ($(KP_AUTOTEST),1)
+CFLAGS	+=	-DKP_AUTOTEST -DKP_TEST_DIR=\"fs:/vol/external01/wiiu/apps/kidpix/test\"
+endif
+LDFLAGS	=	-g $(RPXSPECS) $(MACHDEP) -Wl,-Map,$(notdir $*.map)
+LIBS	:=	-linput-wiiu -lwiiuupdate -lpng16 -lz -lwut -lm
+LIBDIRS	:=	$(TOPDIR)/libwiiuinput $(TOPDIR)/libwiiuupdate $(PORTLIBS) $(WUT_ROOT)
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+
+export OUTPUT	:=	$(CURDIR)/$(TARGET)
+export TOPDIR
+export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
+export DEPSDIR	:=	$(CURDIR)/$(BUILD)
+CFILES			:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
+export LD		:=	$(CC)
+export OFILES	:=	$(CFILES:.c=.o)
+export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
+					$(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD)
+export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+
+.PHONY: all clean dist libs content
+
+all: $(BUILD)
+
+$(BUILD): libs content
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/Makefile.wiiu
+
+libs:
+	@$(MAKE) --no-print-directory -C libwiiuinput PMIC_FIRM=none
+	@$(MAKE) --no-print-directory -C libwiiuupdate
+
+content:
+	@[ -d assets/img ] || { echo "assets/ is missing: run tools/prep_assets.sh"; exit 1; }
+	@rm -rf $(BUILD)/content && mkdir -p $(BUILD)/content && cp -RL assets $(BUILD)/content/assets
+
+dist: all
+	@rm -rf dist/wiiu && mkdir -p dist/wiiu/wiiu/apps/kidpix
+	@cp kidpix.wuhb dist/wiiu/wiiu/apps/kidpix/
+
+clean:
+	@rm -rf $(BUILD) kidpix.elf kidpix.rpx kidpix.wuhb dist/wiiu
+
+else
+
+DEPENDS	:=	$(OFILES:.o=.d)
+
+all: $(OUTPUT).wuhb
+
+$(OUTPUT).wuhb: $(OUTPUT).rpx
+$(OUTPUT).rpx: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
+
+-include $(DEPENDS)
+
+endif

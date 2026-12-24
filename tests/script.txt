@@ -1,0 +1,28 @@
+wait 180
+shot 01-start
+move 300 200
+shot 02-cursor
+drag 100 100 400 250 60
+move 20 132
+press A
+drag 420 60 560 180 60
+move 20 168
+press A
+drag 100 260 260 380 60
+move 20 384
+press A
+move 480 320
+press A
+wait 30
+shot 03-drawn
+move 20 24
+press A
+wait 120
+shot 04-saved
+press HOME
+wait 30
+shot 05-menu
+press DOWN
+press DOWN
+press DOWN
+press A

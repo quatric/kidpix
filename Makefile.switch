@@ -1,0 +1,86 @@
+#---------------------------------------------------------------------------------
+# Kid Pix for Nintendo Switch, built with libnx.
+#   tools/prep_assets.sh path/to/jskidpix
+#   make -f Makefile.switch        -> kidpix.nro (art and sounds inside)
+#   make -f Makefile.switch dist   -> dist/switch/switch/kidpix/kidpix.nro
+# Needs devkitPro's switch-dev.
+#---------------------------------------------------------------------------------
+.SUFFIXES:
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitPro")
+endif
+
+TOPDIR ?= $(CURDIR)
+include $(DEVKITPRO)/libnx/switch_rules
+
+TARGET		:=	kidpix
+BUILD		:=	build-switch
+SOURCES		:=	src platform/common platform/switch
+INCLUDES	:=	src platform/common platform/switch platform/switch/compat platform/common/compat
+# the Wii and Wii U input layer needs libwiiinput; the Switch has its own
+EXCLUDE		:=	input.c
+ROMFS		:=	$(BUILD)/romfs
+
+APP_TITLE	:=	Kid Pix
+APP_AUTHOR	:=	quatric
+APP_VERSION	:=	$(if $(filter refs/tags/%,$(GITHUB_REF)),$(GITHUB_REF_NAME),$(shell sed -n 's:.*<version>\(.*\)</version>.*:\1:p' $(TOPDIR)/meta.xml))
+APP_ICON	:=	$(TOPDIR)/data/switch-icon.jpg
+
+ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
+CFLAGS	=	-g -O2 -Wall -Wno-unused-function -ffunction-sections $(ARCH) $(INCLUDE) -D__SWITCH__ \
+			-DAPP_VERSION=\"$(APP_VERSION)\" -DKP_SAVE_DIR=\"sdmc:/switch/kidpix/saves\"
+ifeq ($(KP_AUTOTEST),1)
+CFLAGS	+=	-DKP_AUTOTEST -DKP_TEST_DIR=\"sdmc:/switch/kidpix/test\"
+endif
+ASFLAGS	:=	-g $(ARCH)
+LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+LIBS	:=	-lswitchupdate -lnx -lm
+LIBDIRS	:=	$(TOPDIR)/libswitchupdate $(LIBNX)
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+
+export OUTPUT	:=	$(CURDIR)/$(TARGET)
+export TOPDIR
+export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
+export DEPSDIR	:=	$(CURDIR)/$(BUILD)
+CFILES			:=	$(filter-out $(EXCLUDE),$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c))))
+export LD		:=	$(CC)
+export OFILES	:=	$(CFILES:.c=.o)
+export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
+					$(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD)
+export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+export NROFLAGS	:=	--icon=$(APP_ICON) --nacp=$(CURDIR)/$(TARGET).nacp --romfsdir=$(CURDIR)/$(ROMFS)
+
+.PHONY: all clean dist libs content
+
+all: $(BUILD)
+
+$(BUILD): libs content
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/Makefile.switch
+
+libs:
+	@$(MAKE) --no-print-directory -C libswitchupdate
+
+content:
+	@[ -d assets/img ] || { echo "assets/ is missing: run tools/prep_assets.sh"; exit 1; }
+	@rm -rf $(ROMFS) && mkdir -p $(ROMFS) && cp -RL assets $(ROMFS)/assets
+
+dist: all
+	@rm -rf dist/switch && mkdir -p dist/switch/switch/kidpix
+	@cp kidpix.nro dist/switch/switch/kidpix/
+
+clean:
+	@rm -rf $(BUILD) kidpix.elf kidpix.nro kidpix.nacp dist/switch
+
+else
+
+DEPENDS	:=	$(OFILES:.o=.d)
+
+all: $(OUTPUT).nro
+
+$(OUTPUT).nro: $(OUTPUT).elf $(OUTPUT).nacp
+$(OUTPUT).elf: $(OFILES)
+
+-include $(DEPENDS)
+
+endif

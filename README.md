@@ -1,11 +1,13 @@
-# Kid Pix for Wii
+# Kid Pix for Wii, Wii U and Switch
 
-**Version:** 0.3.2 · **Coder:** quatric
+**Version:** 0.4.0 · **Coder:** quatric
 
-A Wii homebrew port, written in C with [GRRLIB](https://github.com/GRRLIB/GRRLIB), of the
+A homebrew port, written in C, of the
 [jskidpix](https://github.com/vikrum/kidpix) HTML/JS recreation of Kid Pix 1.0
 (with [KidPad](https://github.com/chrissotraidis/kidpad) as a second behaviour reference).
-Drawing is done by a small software rasteriser into a 600x408 canvas that GRRLIB shows as a texture.
+Drawing is done by a small software rasteriser into a 600x408 canvas. The Wii build shows it with
+[GRRLIB](https://github.com/GRRLIB/GRRLIB); the Wii U and Switch builds draw the whole screen in
+software (`platform/`).
 
 Tools: Wacky Pencil, Line, Rectangle, Oval, Wacky Brush (28 brushes), Electric Mixer (15 effects),
 Paint Can (21 textures), Eraser (13 erasers/effects), Alphabet, Rubber Stamps (1120 sprites),
@@ -13,12 +15,19 @@ Moving Van and the Undo Guy.
 
 ## Download
 
-Grab the newest version from the [latest release](../../releases/latest): `kidpix-wii.zip`. Each version has its own entry on the [releases page](../../releases).
+Grab the zip for your console from the [latest release](../../releases/latest) and extract it to the root of its SD card:
 
-1. Extract `kidpix-wii.zip` to the root of your SD card (or USB drive).
-2. Open Kid Pix for Wii from the Homebrew Channel.
+| Console | Zip | Start it from |
+| --- | --- | --- |
+| Wii (or vWii) | `kidpix-wii.zip` (SD or USB) | Homebrew Channel |
+| Wii U with Aroma | `kidpix-wiiu.zip` | Wii U Menu |
+| Switch with Atmosphère | `kidpix-switch.zip` | Homebrew Menu |
+
+All three check GitHub for a newer release when they start and offer to install it.
 
 ## Controllers
+
+### Wii
 
 Same set as GlowWii, plus a USB mouse:
 
@@ -37,19 +46,46 @@ Same set as GlowWii, plus a USB mouse:
 "Bigger" (B) enlarges brushes/stamps and constrains rectangles to squares; "alt" (2) copies instead
 of moves with the Moving Van and skips outlines on shapes. Hold 2 and press +/- to change palette.
 
+### Wii U
+
+The GamePad's touch screen draws. GamePad, Wii U Pro and Classic Controllers: sticks move the cursor, A draws, B is bigger, X is alt, Y undoes, L/ZL and R/ZR change colour, D-pad picks the tool and option, HOME opens the menu. Wii Remotes work as on the Wii, and so do the GameCube adapter, USB pads, mouse and keyboard (through [libwiiuinput](https://github.com/quatric/libwiiuinput)).
+
+### Switch
+
+The touch screen draws. Sticks move the cursor, A draws, B is bigger, X is alt, Y or - undoes, L/ZL and R/ZR change colour, D-pad picks the tool and option, + opens the menu.
+
 ## Saving drawings
 
-The Save tool (top of the tool column, or Menu > Save picture) writes a numbered PNG to
-`saves/` next to the app (`/apps/kidpix/saves/kidpix-001.png` on the SD card or USB drive).
-The folder is created if it does not exist.
+The Save tool (top of the tool column, or Menu > Save picture) writes a numbered PNG (`kidpix-001.png`, ...):
+
+* Wii: `/apps/kidpix/saves/` on the SD card or USB drive
+* Wii U: `/wiiu/apps/kidpix/saves/` on the SD card
+* Switch: `/switch/kidpix/saves/` on the SD card
 
 ## Building
+
+Clone with `--recurse-submodules`. All three need the art and sounds in `assets/` first:
+
+    tools/prep_assets.sh path/to/jskidpix
+
+### Wii U
+
+devkitPro with `wiiu-dev`, `ppc-libpng` and `ppc-zlib`:
+
+    make -f Makefile.wiiu          # kidpix.wuhb, assets inside
+
+### Switch
+
+devkitPro with `switch-dev`:
+
+    make -f Makefile.switch        # kidpix.nro, assets inside
+
+### Wii
 
 Needs devkitPro with devkitPPC and libogc2, and the portlibs `libpng`, `libjpeg`, `freetype`, `zlib`.
 
     ./scripts/build_controller_portlibs.sh   # libwiidrc, libwupc, libsicksaxis -> portlibs/ppc
     ./scripts/build_grrlib.sh                # GRRLIB -> portlibs/ppc
-    tools/prep_assets.sh path/to/jskidpix    # copies the art/sounds into assets/
     make                                     # boot.dol and the compressed boot-xz.dol
     make dist                                # dist/apps/kidpix -> copy `apps` to the SD card
 
@@ -59,6 +95,11 @@ The art and sounds are loaded at run time from `assets/` next to `boot.dol`. The
 repository: CI downloads them from a pinned jskidpix commit and bundles them, with `boot.dol`, `meta.xml` and
 `icon.png`, into the CI artifact and the GitHub release zip (tag `v*`). To install a release, unzip it and copy `apps` to the SD card. `src/textures_data.c`, `src/palettes_data.c` and
 `src/font_data.c` are generated from jskidpix by `tools/gen_*.{js,py}` and are committed.
+
+## Testing
+
+* **Wii:** `make NO_DOLXZ=1 && DOLPHIN_NOGUI=.../dolphin-emu-nogui tests/wii/run.sh` boots the build in a headless Dolphin with Python scripting ([dolphin-felk](https://github.com/Felk/dolphin) or its riftwii fork), draws with the pointer, saves and takes screenshots.
+* **Wii U and Switch:** build with `KP_AUTOTEST=1` and copy `tests/script.txt` to `kidpix/test/script.txt` next to the saves folder (`sdcard/wiiu/apps/` in Cemu, `sdcard/switch/` in Ryujinx/Ryubing). The app plays it as input and saves screenshots there. Release builds have no such hook. The test build for Switch also skips asking for the firmware version, so emulators without firmware can run it.
 
 ## License
 

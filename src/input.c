@@ -9,6 +9,15 @@
 #include <wiiuse/wpad.h>
 #include <input_wii.h>
 #include "kidpix.h"
+#ifdef KP_AUTOTEST
+#include "autotest.h"
+#endif
+
+#ifdef __WIIU__
+#define WIIU_X0 107
+#else
+#define WIIU_X0 0
+#endif
 
 Input in;
 
@@ -97,7 +106,12 @@ static void lib_stick(int which)
 void input_init(void)
 {
     INPUT_Init();
+#ifdef __WIIU__
+    /* The picture sits in the middle of the 854x480 GamePad and TV screens. */
+    INPUT_SetScreenSize(SCR_W + 2 * WIIU_X0, SCR_H);
+#else
     INPUT_SetScreenSize(SCR_W, SCR_H);
+#endif
 
     /* Keyboard: Enter = A, Shift = B; arrows move the cursor (below). */
     INPUT_KeyboardMapClear();
@@ -116,9 +130,11 @@ void input_shutdown(void)
     /* WPAD_Shutdown frees the Wii Remote state while the Bluetooth stack can
      * still deliver events for it, which crashes in libogc's __wpad_eventCB.
      * Disconnect the remotes first and let their events drain. */
+#ifndef __WIIU__
     for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++)
         WPAD_Disconnect(ch);
     usleep(300000);
+#endif
     INPUT_Shutdown();
 }
 
@@ -139,11 +155,23 @@ void input_update(void)
     if (INPUT_Source()[0]) in.source = INPUT_Source();
 
     if (INPUT_Pointer(&px, &py)) {
-        in.x = px;
+        in.x = px - WIIU_X0;
         in.y = py;
         in.source = "Wiimote";
         in.pointer_valid = true;
     }
+#ifdef __WIIU__
+    { /* the GamePad's touch screen draws */
+        int tx, ty;
+        if (INPUT_Touch(&tx, &ty)) {
+            in.x = tx - WIIU_X0;
+            in.y = ty;
+            in.source = "Touch";
+            in.pointer_valid = true;
+            held |= IN_A;
+        }
+    }
+#endif
     lib_stick(INPUT_STICK_LEFT);
     lib_stick(INPUT_STICK_RIGHT);
 
@@ -213,4 +241,7 @@ void input_update(void)
     in.down = held & ~prev_held;
     in.up = ~held & prev_held;
     prev_held = held;
+#ifdef KP_AUTOTEST
+    autotest_update(&in);
+#endif
 }

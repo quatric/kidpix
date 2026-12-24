@@ -1,7 +1,9 @@
 /* Display, image/texture helpers and the bitmap text renderer. */
 #include <stdio.h>
 #include <malloc.h>
+#ifndef __SWITCH__
 #include <png.h>
+#endif
 #include "kidpix.h"
 
 u32 *cv;
@@ -10,6 +12,16 @@ char asset_root[256] = "sd:/apps/kidpix/assets";
 static GRRLIB_texImg *cv_tex;
 static bool cv_dirty = true;
 
+#ifdef KP_SOFTGFX
+/* The software renderer's textures are plain rows of 0xRRGGBBAA. */
+static void tile_upload(GRRLIB_texImg *t, const u32 *src, int sw, int sh)
+{
+    u32 *dst = (u32 *)t->data;
+    const int w = sw < (int)t->w ? sw : (int)t->w;
+    for (int y = 0; y < sh && y < (int)t->h; y++)
+        memcpy(dst + y * t->w, src + y * sw, (size_t)w * 4);
+}
+#else
 /* GX RGBA8 textures are stored as 4x4 tiles, AR words then GB words. */
 static void tile_upload(GRRLIB_texImg *t, const u32 *src, int sw, int sh)
 {
@@ -33,6 +45,20 @@ static void tile_upload(GRRLIB_texImg *t, const u32 *src, int sw, int sh)
         }
     }
     GRRLIB_FlushTex(t);
+}
+#endif
+
+/* PNG files hold R,G,B,A bytes, which a big-endian u32 reads as 0xRRGGBBAA; a little-endian
+ * one (the Switch) reads it reversed. */
+static void rgba_bytes_swap(u32 *px, int n)
+{
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    for (int i = 0; i < n; i++)
+        px[i] = __builtin_bswap32(px[i]);
+#else
+    (void)px;
+    (void)n;
+#endif
 }
 
 void gfx_init(void)
@@ -100,14 +126,11 @@ static struct {
 } img_cache[IMG_CACHE];
 static int img_cache_n;
 
-Image *img_load(const char *rel)
+#ifdef __SWITCH__
+#include "png_stb.h" /* there is no libpng for the Switch here */
+#else
+static Image *png_read(const char *path)
 {
-    for (int i = 0; i < img_cache_n; i++)
-        if (!strcmp(img_cache[i].name, rel)) return img_cache[i].im;
-
-    char path[400];
-    snprintf(path, sizeof path, "%s/%s", asset_root, rel);
-
     png_image pi;
     memset(&pi, 0, sizeof pi);
     pi.version = PNG_IMAGE_VERSION;
@@ -121,7 +144,36 @@ Image *img_load(const char *rel)
         }
     }
     png_image_free(&pi);
-    if (im) img_upload(im);
+    return im;
+}
+
+static bool png_write(const char *path, const u32 *px, int w, int h)
+{
+    png_image pi;
+    memset(&pi, 0, sizeof pi);
+    pi.version = PNG_IMAGE_VERSION;
+    pi.width = w;
+    pi.height = h;
+    pi.format = PNG_FORMAT_RGBA;
+    const int ok = png_image_write_to_file(&pi, path, 0, px, 0, NULL);
+    png_image_free(&pi);
+    return ok != 0;
+}
+#endif
+
+Image *img_load(const char *rel)
+{
+    for (int i = 0; i < img_cache_n; i++)
+        if (!strcmp(img_cache[i].name, rel)) return img_cache[i].im;
+
+    char path[400];
+    snprintf(path, sizeof path, "%s/%s", asset_root, rel);
+
+    Image *im = png_read(path);
+    if (im) {
+        rgba_bytes_swap(im->px, im->w * im->h);
+        img_upload(im);
+    }
 
     if (img_cache_n < IMG_CACHE) {
         strncpy(img_cache[img_cache_n].name, rel, sizeof img_cache[0].name - 1);
@@ -143,17 +195,18 @@ void img_draw_part(Image *im, float x, float y, int px, int py, int pw, int ph, 
     GRRLIB_DrawPart(x, y, px, py, pw, ph, im->tex, 0, sx, sy, tint);
 }
 
+bool image_save_png(const char *path, u32 *px, int w, int h);
+bool image_save_png(const char *path, u32 *px, int w, int h)
+{
+    rgba_bytes_swap(px, w * h);
+    const bool ok = png_write(path, px, w, h);
+    rgba_bytes_swap(px, w * h);
+    return ok;
+}
+
 bool canvas_save_png(const char *path)
 {
-    png_image pi;
-    memset(&pi, 0, sizeof pi);
-    pi.version = PNG_IMAGE_VERSION;
-    pi.width = CV_W;
-    pi.height = CV_H;
-    pi.format = PNG_FORMAT_RGBA;
-    const int ok = png_image_write_to_file(&pi, path, 0, cv, 0, NULL);
-    png_image_free(&pi);
-    return ok != 0;
+    return image_save_png(path, cv, CV_W, CV_H);
 }
 
 /* ---- rects ------------------------------------------------------------- */

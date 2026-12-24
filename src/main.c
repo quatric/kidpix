@@ -6,10 +6,56 @@
 #include <stdarg.h>
 #include <fat.h>
 #include <ogcsys.h>
+#ifndef __SWITCH__
 #include <wiiuse/wpad.h>
+#endif
+#ifndef __SWITCH__
 #include <input_wii.h>
+#endif
 #include <wiiupdate.h>
 #include "tools_int.h"
+
+#ifdef KP_SOFTGFX
+#include "platform.h"
+#define app_exit() plat_exit()
+#else
+#define app_exit() exit(0)
+#endif
+
+#if defined(__WIIU__)
+#include <input_wiiu.h>
+#include <vpad/input.h>
+/* libwiiuupdate takes VPAD_BUTTON_* bits. */
+static uint32_t wiiu_popup_buttons(uint32_t b)
+{
+    return (b & WPAD_BUTTON_A ? VPAD_BUTTON_A : 0) | (b & WPAD_BUTTON_B ? VPAD_BUTTON_B : 0);
+}
+#define UPDATE_BUTTONS() wiiu_popup_buttons(INPUT_ButtonsDown())
+#elif defined(__SWITCH__)
+#define UPDATE_BUTTONS() input_keys_down() /* libnx HidNpadButton bits */
+#else
+#define UPDATE_BUTTONS() INPUT_ButtonsDown()
+#endif
+
+#if defined(__WIIU__)
+#define ASSET_DIRS     "fs:/vol/content/assets", "fs:/vol/external01/wiiu/apps/kidpix/assets"
+#define NO_ASSETS_HINT "Use kidpix.wuhb, or copy 'assets' to wiiu/apps/kidpix on the SD card."
+#define HELP_1         "A draw   B bigger   X alt   Y undo"
+#define HELP_2         "+/- colour   < > tool   ^ v option"
+#define APP_PATH       "fs:/vol/external01/wiiu/apps/kidpix/kidpix.wuhb"
+#elif defined(__SWITCH__)
+#define ASSET_DIRS     "romfs:/assets", "sdmc:/switch/kidpix/assets"
+#define NO_ASSETS_HINT "Use kidpix.nro, or copy 'assets' to switch/kidpix on the SD card."
+#define HELP_1         "A / touch draw   B bigger   X alt   Y undo"
+#define HELP_2         "L R colour   < > tool   ^ v option   + menu"
+#define APP_PATH       (argc > 0 ? argv[0] : NULL)
+#else
+#define ASSET_DIRS     "sd:/apps/kidpix/assets", "usb:/apps/kidpix/assets", "assets", "./assets"
+#define NO_ASSETS_HINT "(SD or USB: /apps/kidpix/assets). Press HOME to exit."
+#define HELP_1         "A draw   B bigger   2 alt   1 undo"
+#define HELP_2         "+/- colour   < > tool   ^ v option"
+#define APP_PATH       (argc > 0 ? argv[0] : NULL)
+#endif
 
 #define SUB_Y    CV_H
 #define COL_Y    (CV_H + 36)
@@ -239,8 +285,8 @@ static void draw_menu(void)
         rect_frame(170, y, 300, 30, 0x303060ff);
         text_draw_center(320, y + 8, FONT_UI, menu_items[i], 0x101040ff);
     }
-    text_draw_center(320, 316, FONT_UI, "A draw   B bigger   2 alt   1 undo", 0x303030ff);
-    text_draw_center(320, 332, FONT_UI, "+/- colour   < > tool   ^ v option", 0x303030ff);
+    text_draw_center(320, 316, FONT_UI, HELP_1, 0x303030ff);
+    text_draw_center(320, 332, FONT_UI, HELP_2, 0x303030ff);
     char b[80];
     snprintf(b, sizeof b, "Pointer: %s   Saves: %s", in.source[0] ? in.source : "-", save_dir);
     text_draw_center(320, 356, FONT_UI, b, 0x505050ff);
@@ -258,7 +304,7 @@ static void menu_activate(int i)
         tool_select(T_SAVE);
         break;
     case 3:
-        exit(0);
+        app_exit();
     }
     menu_open = false;
 }
@@ -286,7 +332,7 @@ static void find_assets(const char *argv0)
             return;
         }
     }
-    static const char *list[] = {"sd:/apps/kidpix/assets", "usb:/apps/kidpix/assets", "assets", "./assets"};
+    static const char *list[] = {ASSET_DIRS};
     for (unsigned i = 0; i < sizeof list / sizeof *list; i++)
         if (have_assets(list[i])) {
             snprintf(asset_root, sizeof asset_root, "%s", list[i]);
@@ -324,6 +370,9 @@ static void draw_update_popup(void)
 
 int main(int argc, char **argv)
 {
+#ifdef KP_SOFTGFX
+    plat_init();
+#endif
     gfx_init();
     fatInitDefault();
     find_assets(argv && argv[0] ? argv[0] : NULL);
@@ -335,10 +384,14 @@ int main(int argc, char **argv)
             input_update();
             GRRLIB_FillScreen(0x300000ff);
             text_draw(40, 180, FONT_BIG, "Kid Pix: assets not found", 0xffffffff);
+#ifdef KP_SOFTGFX
+            text_draw(40, 250, FONT_UI, NO_ASSETS_HINT, 0xffffffff);
+#else
             text_draw(40, 250, FONT_UI, "Copy the 'assets' folder next to boot.dol", 0xffffffff);
-            text_draw(40, 270, FONT_UI, "(SD or USB: /apps/kidpix/assets). Press HOME to exit.", 0xffffffff);
+            text_draw(40, 270, FONT_UI, NO_ASSETS_HINT, 0xffffffff);
+#endif
             GRRLIB_Render();
-            if (in.down & IN_HOME) exit(0);
+            if (in.down & IN_HOME) app_exit();
         }
     }
 
@@ -346,16 +399,18 @@ int main(int argc, char **argv)
     tools_init();
     sync_page();
     ui_toast("Welcome to Kid Pix!");
-    WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
+    WIIUPDATE_SetAppPath(APP_PATH);
     WIIUPDATE_Start("quatric", "kidpix", APP_VERSION);
+#ifndef KP_SOFTGFX                                                   /* only libwiiupdate has crash reports */
     WIIUPDATE_CrashInit("kidpix-wii", APP_VERSION, CRASH_DSN, NULL); /* the update popup asks before sending */
+#endif
 
     for (;;) {
         input_update();
         {
             const int was_open = upd_open;
-            const int ust = WIIUPDATE_Popup(INPUT_ButtonsDown(), &upd);
-            if (ust == WIIUPDATE_POPUP_EXIT) exit(0);
+            const int ust = WIIUPDATE_Popup(UPDATE_BUTTONS(), &upd);
+            if (ust == WIIUPDATE_POPUP_EXIT) app_exit();
             upd_open = ust == WIIUPDATE_POPUP_OPEN;
             if (upd_open || was_open) {
                 in.down = in.held = in.up = 0;

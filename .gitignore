@@ -8,3 +8,11 @@ assets/
 saves/
 portlibs/
 .dolxz/
+assets
+*.rpx
+*.wuhb
+*.nro
+*.nacp
+build-wiiu/
+build-switch/
+tests/out/

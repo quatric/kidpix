@@ -4,3 +4,6 @@ src/font_data.c
 src/palettes_data.c
 src/textures_data.c
 tools/gen_font.py
+# vendored stb single-header libraries
+platform/switch/stb_image.h
+platform/switch/stb_image_write.h

@@ -565,10 +565,14 @@ void tools_init(void)
     st.eraser = 0;
     st.alpha_ch = 0;
     color_set(0);
+#ifdef KP_SAVE_DIR /* the assets are inside the app, which is read-only */
+    snprintf(save_dir, sizeof save_dir, "%s", KP_SAVE_DIR);
+#else
     snprintf(save_dir, sizeof save_dir, "%s", asset_root);
     char *slash = strrchr(save_dir, '/');
     if (slash) *slash = 0; /* strip /assets */
     strncat(save_dir, "/saves", sizeof save_dir - strlen(save_dir) - 1);
+#endif
     truck_buf = (u32 *)malloc(200 * 200 * 4);
     srand(1234567u ^ (unsigned)gettick());
 }
