@@ -25,6 +25,11 @@ Grab the zip for your console from the [latest release](../../releases/latest) a
 
 All three check GitHub for a newer release when they start and offer to install it.
 
+## Printing
+
+On the Wii and Wii U, Home > Print picture sends the drawing to a network printer, in color or black and white.
+The screen finds printers on the network (or takes an IP address) and sets paper size and copies.
+
 ## Controllers
 
 ### Wii

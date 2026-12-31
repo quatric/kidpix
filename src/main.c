@@ -65,7 +65,13 @@ static int sub_page;
 static int last_tool = -1;
 static bool menu_open;
 static int menu_sel;
-static const char *menu_items[4] = {"Resume", "New picture", "Save picture", "Exit"};
+#ifdef __SWITCH__ /* no printing there yet */
+static const char *menu_items[] = {"Resume", "New picture", "Save picture", "Exit"};
+#else
+static const char *menu_items[] = {"Resume", "New picture", "Save picture", "Print picture", "Exit"};
+#endif
+#define MENU_ITEMS ((int)(sizeof menu_items / sizeof menu_items[0]))
+#define MENU_Y(i)  (138 + (i) * 34)
 static char toast[96];
 static int toast_t;
 static bool drag_active;
@@ -279,8 +285,8 @@ static void draw_menu(void)
     rect_frame(150, 90, 340, 300, 0x000000ff);
     rect_frame(151, 91, 338, 298, 0x6060c0ff);
     text_draw_center(320, 100, FONT_BIG, "Kid Pix", 0x4040c0ff);
-    for (int i = 0; i < 4; i++) {
-        const int y = 160 + i * 36;
+    for (int i = 0; i < MENU_ITEMS; i++) {
+        const int y = MENU_Y(i);
         if (i == menu_sel) rect_fill(170, y, 300, 30, 0xffe060ff);
         rect_frame(170, y, 300, 30, 0x303060ff);
         text_draw_center(320, y + 8, FONT_UI, menu_items[i], 0x101040ff);
@@ -303,8 +309,14 @@ static void menu_activate(int i)
     case 2:
         tool_select(T_SAVE);
         break;
+#ifndef __SWITCH__
     case 3:
-        app_exit();
+        menu_open = false;
+        print_screen();
+        break;
+#endif
+    default:
+        if (i == MENU_ITEMS - 1) app_exit();
     }
     menu_open = false;
 }
@@ -440,13 +452,13 @@ int main(int argc, char **argv)
             }
         }
         if (menu_open) {
-            if (in.down & IN_UP) menu_sel = (menu_sel + 3) % 4;
-            if (in.down & IN_DOWN) menu_sel = (menu_sel + 1) % 4;
+            if (in.down & IN_UP) menu_sel = (menu_sel + MENU_ITEMS - 1) % MENU_ITEMS;
+            if (in.down & IN_DOWN) menu_sel = (menu_sel + 1) % MENU_ITEMS;
             if (mx != prev_px || my != prev_py)
-                for (int i = 0; i < 4; i++)
-                    if (in_rect(mx, my, 170, 160 + i * 36, 300, 30)) menu_sel = i;
+                for (int i = 0; i < MENU_ITEMS; i++)
+                    if (in_rect(mx, my, 170, MENU_Y(i), 300, 30)) menu_sel = i;
             if (in.down & IN_A) {
-                if (in_rect(mx, my, 170, 160, 300, 4 * 36) || !in.pointer_valid)
+                if (in_rect(mx, my, 170, MENU_Y(0), 300, MENU_ITEMS * 34) || !in.pointer_valid)
                     menu_activate(menu_sel);
                 else if (!in_rect(mx, my, 150, 90, 340, 300))
                     menu_open = false;
