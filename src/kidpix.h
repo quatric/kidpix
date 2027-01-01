@@ -137,6 +137,9 @@ typedef struct {
     bool pointer_valid;
 } Input;
 extern Input in;
+/* ---- print.c ----------------------------------------------------------- */
+void print_screen(void); /* returns when closed; not on the Switch */
+
 void input_init(void);
 void input_update(void);
 void input_shutdown(void);
