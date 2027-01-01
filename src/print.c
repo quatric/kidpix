@@ -15,10 +15,10 @@
 
 enum { ROW_PRINT = PRN_ITEM_PAGES, ROW_ADDRESS, ROW_SEARCH, ROW_BACK, NROWS };
 
-#define BOX_X 90
-#define BOX_Y 34
-#define BOX_W 460
-#define ROW_Y(i) (BOX_Y + 66 + (i)*34 + ((i) >= ROW_PRINT ? 10 : 0))
+#define BOX_X    90
+#define BOX_Y    34
+#define BOX_W    460
+#define ROW_Y(i) (BOX_Y + 66 + (i) * 34 + ((i) >= ROW_PRINT ? 10 : 0))
 
 /* the number pad for typing an address: there may be no keyboard */
 static const char pad_keys[] = "123456789.0<";
